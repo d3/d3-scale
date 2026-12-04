@@ -7,7 +7,7 @@ export default function sequentialQuantile() {
       interpolator = identity;
 
   function scale(x) {
-    if (x != null && !isNaN(x = +x)) return interpolator((bisect(domain, x, 1) - 1) / (domain.length - 1));
+    if (x != null && !isNaN(x = +x)) return interpolator(domain.length === 1 ? 0.5 : (bisect(domain, x, 1) - 1) / (domain.length - 1));
   }
 
   scale.domain = function(_) {
@@ -23,7 +23,7 @@ export default function sequentialQuantile() {
   };
 
   scale.range = function() {
-    return domain.map((d, i) => interpolator(i / (domain.length - 1)));
+    return domain.map((d, i) => interpolator(domain.length === 1 ? 0.5 : i / (domain.length - 1)));
   };
 
   scale.quantiles = function(n) {

@@ -25,3 +25,11 @@ it("sequentialQuantile().quantiles(n) computes n + 1 quantiles", () => {
   const s = scaleSequentialQuantile().domain(Array.from({length: 2000}, (_, i) => 2 * i / 1999));
   assert.deepStrictEqual(s.quantiles(4), [0, 0.5, 1, 1.5, 2]);
 });
+
+it("sequentialQuantile() maps a single-value domain to the middle of the interpolator", () => {
+  const s = scaleSequentialQuantile().domain([5]);
+  assert.strictEqual(s(4), 0.5);
+  assert.strictEqual(s(5), 0.5);
+  assert.strictEqual(s(6), 0.5);
+  assert.deepStrictEqual(s.range(), [0.5]);
+});
