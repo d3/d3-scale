@@ -9,7 +9,7 @@ function date(t) {
 }
 
 function number(t) {
-  return t instanceof Date ? +t : Math.round(t);
+  return t instanceof Date ? +t : +date(Math.round(t));
 }
 
 export function calendar(ticks, tickInterval, year, month, week, day, hour, minute, second, format) {

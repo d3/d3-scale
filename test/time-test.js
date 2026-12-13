@@ -7,9 +7,12 @@ import {local} from "./date.js";
 
 it("time.domain([-1e50, 1e50]) is equivalent to time.domain([NaN, NaN])", () => {
   const x = scaleTime().domain([-1e50, 1e50]);
-  assert.strictEqual(isNaN(x.domain()[0]), true); // Note: also coerced on retrieval, so insufficient test!
+  assert.strictEqual(isNaN(x.domain()[0]), true);
   assert.strictEqual(isNaN(x.domain()[1]), true);
   assert.deepStrictEqual(x.ticks(10), []);
+  assert.strictEqual(Number.isNaN(x(0)), true);
+  assert.strictEqual(Number.isNaN(x.invert(0.5).getTime()), true);
+  assert.strictEqual(Number.isNaN(x.copy()(0)), true);
 });
 
 it("time.domain(domain) accepts an iterable", () => {
