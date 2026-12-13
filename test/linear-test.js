@@ -482,3 +482,15 @@ it("linear.copy() returns a copy with changes to the unknown value are isolated"
   assert.strictEqual(y(NaN), 3);
   assert.strictEqual(x.unknown(), 2);
 });
+
+it("linear scales normalize finite domains whose span overflows", () => {
+  const x = scaleLinear().domain([-1e308, 1e308]);
+  assert.deepStrictEqual([-1e308, -5e307, 0, 5e307, 1e308].map(x), [0, 0.25, 0.5, 0.75, 1]);
+  assert.deepStrictEqual([0, 0.25, 0.5, 0.75, 1].map(x.invert), [-1e308, -5e307, 0, 5e307, 1e308]);
+  assert.deepStrictEqual([-1e308, 0, 1e308].map(x.copy().domain([1e308, -1e308])), [1, 0.5, 0]);
+});
+
+it("linear scales invert finite ranges whose span overflows", () => {
+  const x = scaleLinear().range([-1e308, 1e308]);
+  assert.deepStrictEqual([-1e308, 0, 1e308].map(x.invert), [0, 0.5, 1]);
+});

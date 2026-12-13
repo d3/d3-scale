@@ -10,9 +10,14 @@ export function identity(x) {
 }
 
 function normalize(a, b) {
-  return (b -= (a = +a))
-      ? function(x) { return (x - a) / b; }
-      : constant(isNaN(b) ? NaN : 0.5);
+  var span = (b = +b) - (a = +a);
+  if (Math.abs(span) === Infinity && Number.isFinite(a) && Number.isFinite(b)) {
+    // Halving the endpoints keeps the difference finite without changing the ratio.
+    a /= 2;
+    span = b / 2 - a;
+    return function(x) { return (x / 2 - a) / span; };
+  }
+  return span ? function(x) { return (x - a) / span; } : constant(isNaN(span) ? NaN : 0.5);
 }
 
 function clamper(a, b) {
