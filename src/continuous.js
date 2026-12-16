@@ -38,8 +38,8 @@ function polymap(domain, range, interpolate) {
 
   // Reverse descending domains.
   if (domain[j] < domain[0]) {
-    domain = domain.slice().reverse();
-    range = range.slice().reverse();
+    domain = domain.slice(0, j + 1).reverse();
+    range = range.slice(0, j + 1).reverse();
   }
 
   while (++i < j) {
