@@ -121,3 +121,24 @@ it("quantize.invertExtent(y) is exactly consistent with quantize(x)", () => {
     assert.strictEqual(s(e[1]), y < 9 ? y + 1 : y);
   });
 });
+
+it("quantize.thresholds() stays finite when the weighted endpoints overflow", () => {
+  const x = 2 ** 1023;
+  const s = scaleQuantize([-x, x], [0, 1, 2, 3]);
+  assert.deepStrictEqual(s.thresholds(), [-x / 2, 0, x / 2]);
+  assert.deepStrictEqual(s.invertExtent(1), [-x / 2, 0]);
+  assert.deepStrictEqual([-x, -x / 2, 0, x / 2, x].map(s), [0, 1, 2, 3, 3]);
+});
+
+it("quantize.thresholds() stays finite when the sum of the endpoints overflows", () => {
+  const x = 2 ** 1023;
+  const s = scaleQuantize([x, 1.5 * x], [0, 1]);
+  assert.deepStrictEqual(s.thresholds(), [1.25 * x]);
+  assert.strictEqual(s(1.5 * x), 1);
+});
+
+it("quantize.thresholds() preserves a collapsed domain at the finite limit", () => {
+  const x = Number.MAX_VALUE;
+  const s = scaleQuantize([x, x], [0, 1, 2]);
+  assert.deepStrictEqual(s.thresholds(), [x, x]);
+});
