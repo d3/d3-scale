@@ -70,6 +70,22 @@ it("quantize.range() cardinality determines the degree of quantization", () => {
   assertInDelta(s.range(range(1))(1/3), 0, 1e-6);
 });
 
+it("quantize.range() accepts an empty range", () => {
+  const s = scaleQuantize([0, 10], []);
+  assert.deepStrictEqual(s.range(), []);
+  assert.deepStrictEqual(s.thresholds(), []);
+  assert.strictEqual(s(5), undefined);
+  assert.strictEqual(s.copy()(5), undefined);
+});
+
+it("quantize.range() can repopulate an empty range", () => {
+  const s = scaleQuantize().range([]);
+  s.range(["low", "high"]);
+  assert.deepStrictEqual(s.thresholds(), [0.5]);
+  assert.strictEqual(s(0.25), "low");
+  assert.strictEqual(s(0.75), "high");
+});
+
 it("quantize.range() values are arbitrary", () => {
   const a = {};
   const b = {};

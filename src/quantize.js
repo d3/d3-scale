@@ -26,7 +26,7 @@ export default function quantize() {
   };
 
   scale.range = function(_) {
-    return arguments.length ? (n = (range = Array.from(_)).length - 1, rescale()) : range.slice();
+    return arguments.length ? (n = Math.max(0, (range = Array.from(_)).length - 1), rescale()) : range.slice();
   };
 
   scale.invertExtent = function(y) {
