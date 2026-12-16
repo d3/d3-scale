@@ -40,6 +40,18 @@ it("linear(x) ignores extra domain values if the range is smaller than the domai
   assert.strictEqual(scaleLinear().domain([-10, 0, 100]).range([0, 1]).clamp(true)(50), 1);
 });
 
+it("linear(x) ignores extra domain values before reversing a descending piecewise scale", () => {
+  const s = scaleLinear([4, 2, 1, 0], [30, 20, 10]);
+  assert.strictEqual(s(3), 25);
+  assert.strictEqual(s.invert(15), 1.5);
+});
+
+it("linear(x) ignores extra range values before reversing a descending piecewise scale", () => {
+  const s = scaleLinear([4, 2, 1], [30, 20, 10, 0]);
+  assert.strictEqual(s(1.5), 15);
+  assert.strictEqual(s.invert(25), 3);
+});
+
 it("linear(x) maps an empty domain to the middle of the range", () => {
   assert.strictEqual(scaleLinear().domain([0, 0]).range([1, 2])(0), 1.5);
   assert.strictEqual(scaleLinear().domain([0, 0]).range([2, 1])(1), 1.5);
