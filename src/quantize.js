@@ -17,7 +17,14 @@ export default function quantize() {
   function rescale() {
     var i = -1;
     domain = new Array(n);
-    while (++i < n) domain[i] = ((i + 1) * x1 - (i - n) * x0) / (n + 1);
+    while (++i < n) {
+      const t = ((i + 1) * x1 - (i - n) * x0) / (n + 1);
+      // If the weighted sum overflows, interpolate without forming it.
+      // Opposite signs can also overflow the span.
+      domain[i] = isFinite(t) ? t
+          : isFinite(x1 - x0) ? x0 + (x1 - x0) * ((i + 1) / (n + 1))
+          : (i + 1) / (n + 1) * x1 + (n - i) / (n + 1) * x0;
+    }
     return scale;
   }
 
