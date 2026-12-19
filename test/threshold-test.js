@@ -64,3 +64,12 @@ it("threshold.invertExtent(y) returns the domain extent for the specified range 
   assert.deepStrictEqual(x.invertExtent(c), [2/3, undefined]);
   assert.deepStrictEqual(x.invertExtent({}), [undefined, undefined]);
 });
+
+it("threshold.invertExtent(y) ignores thresholds beyond the range", () => {
+  const x = scaleThreshold([10, 20], ["low", "high"]);
+  assert.strictEqual(x(25), "high");
+  assert.deepStrictEqual(x.invertExtent("high"), [10, undefined]);
+  x.range(["low", "medium", "high"]);
+  assert.deepStrictEqual(x.invertExtent("medium"), [10, 20]);
+  assert.deepStrictEqual(x.invertExtent("high"), [20, undefined]);
+});
