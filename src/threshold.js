@@ -21,7 +21,7 @@ export default function threshold() {
 
   scale.invertExtent = function(y) {
     var i = range.indexOf(y);
-    return [domain[i - 1], domain[i]];
+    return [domain[i - 1], i < n ? domain[i] : undefined];
   };
 
   scale.unknown = function(_) {
