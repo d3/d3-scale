@@ -122,10 +122,16 @@ export function loggish(transform) {
     };
   };
 
+  function nicePower(x, round) {
+    const e = logs(x);
+    // The logarithm of an exact power may be slightly off an integer.
+    return pows(Math.round(e)) === x ? x : pows(round(e));
+  }
+
   scale.nice = () => {
     return domain(nice(domain(), {
-      floor: x => pows(Math.floor(logs(x))),
-      ceil: x => pows(Math.ceil(logs(x)))
+      floor: x => nicePower(x, Math.floor),
+      ceil: x => nicePower(x, Math.ceil)
     }));
   };
 

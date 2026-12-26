@@ -182,6 +182,13 @@ it("log.nice() nices the domain, extending it to powers of ten", () => {
   assertInDelta(x(100), 1);
 });
 
+it("log.nice() preserves exact powers of the base", () => {
+  const x = scaleLog().base(3).domain([1, 9]);
+  assert.deepStrictEqual(x.nice().domain(), [1, 9]);
+  assert.deepStrictEqual(x.domain([-1, -9]).nice().domain(), [-1, -9]);
+  assert.deepStrictEqual(x.domain([1, 9.000000000000002]).nice().domain(), [1, 27]);
+});
+
 it("log.nice() works on degenerate domains", () => {
   const x = scaleLog().domain([0, 0]).nice();
   assert.deepStrictEqual(x.domain(), [0, 0]);
