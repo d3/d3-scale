@@ -69,6 +69,12 @@ it("log.ticks(…) returns exact ticks, with no floating point error", () => {
   assert.deepStrictEqual(scaleLog().domain([-0.68, -0.15]).ticks(), [-0.6, -0.5, -0.4, -0.3, -0.2]);
 });
 
+it("log.ticks(count) excludes powers just outside the domain", () => {
+  const x = scaleLog();
+  assert.deepStrictEqual(x.domain([1, 1e15 - 1]).ticks(3), [1, 1e5, 1e10]);
+  assert.deepStrictEqual(x.domain([1 - 1e15, -1]).ticks(3), [-1e10, -1e5, -1]);
+});
+
 it("log.range(…) does not coerce values to numbers", () => {
   const x = scaleLog().range(["0", "2"]);
   assert.strictEqual(typeof x.range()[0], "string");

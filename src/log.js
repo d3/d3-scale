@@ -101,7 +101,7 @@ export function loggish(transform) {
       }
       if (z.length * 2 < n) z = ticks(u, v, n);
     } else {
-      z = ticks(i, j, Math.min(j - i, n)).map(pows);
+      z = ticks(i, j, Math.min(j - i, n)).map(pows).filter(t => u <= t && t <= v);
     }
     return r ? z.reverse() : z;
   };
