@@ -83,7 +83,7 @@ export function divergingSymlog() {
   var scale = symlogish(transformer());
 
   scale.copy = function() {
-    return copy(scale, divergingSymlog()).constant(scale.constant());
+    return copy(scale, divergingSymlog()).constant(scale.constant()).xOffset(scale.xOffset());
   };
 
   return initInterpolator.apply(scale, arguments);

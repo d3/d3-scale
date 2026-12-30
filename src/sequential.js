@@ -86,7 +86,7 @@ export function sequentialSymlog() {
   var scale = symlogish(transformer());
 
   scale.copy = function() {
-    return copy(scale, sequentialSymlog()).constant(scale.constant());
+    return copy(scale, sequentialSymlog()).constant(scale.constant()).xOffset(scale.xOffset());
   };
 
   return initInterpolator.apply(scale, arguments);

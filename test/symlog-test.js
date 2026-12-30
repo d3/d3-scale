@@ -1,6 +1,6 @@
 import assert from "node:assert";
 import {it} from "vitest";
-import {scaleSymlog} from "d3-scale";
+import {scaleSymlog, scaleSequentialSymlog, scaleDivergingSymlog} from "d3-scale";
 import {assertInDelta} from "./asserts.js";
 
 it("scaleSymlog() has the expected defaults", () => {
@@ -168,4 +168,71 @@ it("symlog().clamp(true).invert(x) cannot return a value outside the domain", ()
   const x = scaleSymlog().domain([1, 20]).clamp(true);
   assert.strictEqual(x.invert(0), 1);
   assert.strictEqual(x.invert(1), 20);
+});
+
+it("symlog.xOffset() defaults to zero", () => {
+  assert.strictEqual(scaleSymlog().xOffset(), 0);
+});
+
+it("symlog.xOffset(offset) centers the scale away from zero", () => {
+  const s = scaleSymlog().domain([0, 300]).xOffset(50);
+  const base = scaleSymlog().domain([-50, 250]);
+  assert.strictEqual(s.xOffset(), 50);
+  for (const x of [-100, 0, 49, 50, 51, 100, 300, 400]) {
+    assertInDelta(s(x), base(x - 50));
+    assertInDelta(s.invert(s(x)), x);
+  }
+  assert.deepStrictEqual(s.domain(), [0, 300]);
+  assert.deepStrictEqual(s.range(), [0, 1]);
+});
+
+it("symlog.xOffset(offset) supports negative offsets and changing the constant", () => {
+  const s = scaleSymlog().domain([-100, 100]).xOffset("-20").constant(5);
+  const base = scaleSymlog().domain([-80, 120]).constant(5);
+  assert.strictEqual(s.xOffset(), -20);
+  for (const x of [-100, -20, 0, 100]) {
+    assertInDelta(s(x), base(x + 20));
+    assertInDelta(s.invert(s(x)), x);
+  }
+  s.xOffset(0);
+  const original = scaleSymlog().domain([-100, 100]).constant(5);
+  assert.strictEqual(s(10), original(10));
+  assert.strictEqual(s.invert(original(10)), original.invert(original(10)));
+});
+
+it("symlog.xOffset(offset) preserves clamping and unknown values", () => {
+  const s = scaleSymlog().domain([0, 100]).xOffset(30).clamp(true).unknown("unknown");
+  assert.strictEqual(s(-10), 0);
+  assert.strictEqual(s(110), 1);
+  assert.strictEqual(s.invert(2), 100);
+  assert.strictEqual(s(null), "unknown");
+  assert.strictEqual(s(NaN), "unknown");
+});
+
+it("symlog.copy() preserves an independent xOffset", () => {
+  const s = scaleSymlog().domain([0, 100]).xOffset(25);
+  const c = s.copy();
+  assert.strictEqual(c.xOffset(), 25);
+  assert.strictEqual(c(10), s(10));
+  c.xOffset(75);
+  assert.strictEqual(s.xOffset(), 25);
+});
+
+it("sequential and diverging symlog scales support and copy xOffset", () => {
+  const seq = scaleSequentialSymlog(x => x).domain([0, 100]).xOffset(20);
+  const seqBase = scaleSequentialSymlog(x => x).domain([-20, 80]);
+  assert.strictEqual(seq.xOffset(), 20);
+  assertInDelta(seq(20), seqBase(0));
+  assertInDelta(seq(70), seqBase(50));
+  assert.strictEqual(seq.copy().xOffset(), 20);
+  assert.strictEqual(seq.copy()(70), seq(70));
+
+  const div = scaleDivergingSymlog(x => x).domain([0, 20, 100]).xOffset(20);
+  const divBase = scaleDivergingSymlog(x => x).domain([-20, 0, 80]);
+  assert.strictEqual(div.xOffset(), 20);
+  assertInDelta(div(20), 0.5);
+  assertInDelta(div(10), divBase(-10));
+  assertInDelta(div(70), divBase(50));
+  assert.strictEqual(div.copy().xOffset(), 20);
+  assert.strictEqual(div.copy()(70), div(70));
 });
