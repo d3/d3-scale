@@ -118,3 +118,11 @@ it("scaleSequential(range) sets the interpolator", () => {
   assert.strictEqual(s.interpolator()(0.5), 2);
   assert.deepStrictEqual(s.range(), [1, 3]);
 });
+
+it("sequential scales normalize tiny nonzero domains", () => {
+  const u = Number.MIN_VALUE;
+  const s = scaleSequential().domain([0, 2 * u]);
+  assert.deepStrictEqual([0, u, 2 * u].map(s), [0, 0.5, 1]);
+  s.domain([2 * u, 0]).clamp(true);
+  assert.deepStrictEqual([3 * u, u, 0].map(s), [0, 0.5, 1]);
+});

@@ -156,3 +156,11 @@ it("diverging.unknown(value) sets the return value for undefined, null, and NaN 
   assert.strictEqual(s("N/A"), -1);
   assert.strictEqual(s(0.4), 0.4);
 });
+
+it("diverging scales normalize tiny nonzero domains on both sides", () => {
+  const u = Number.MIN_VALUE;
+  const s = scaleDiverging().domain([-2 * u, 0, 2 * u]);
+  assert.deepStrictEqual([-2 * u, -u, 0, u, 2 * u].map(s), [0, 0.25, 0.5, 0.75, 1]);
+  s.domain([2 * u, 0, -2 * u]);
+  assert.deepStrictEqual([u, 0, -u].map(s), [0.25, 0.5, 0.75]);
+});
