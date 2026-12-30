@@ -11,18 +11,18 @@ function transformer() {
       x1 = 1,
       t0,
       t1,
-      k10,
+      dt,
       transform,
       interpolator = identity,
       clamp = false,
       unknown;
 
   function scale(x) {
-    return x == null || isNaN(x = +x) ? unknown : interpolator(k10 === 0 ? 0.5 : (x = (transform(x) - t0) * k10, clamp ? Math.max(0, Math.min(1, x)) : x));
+    return x == null || isNaN(x = +x) ? unknown : interpolator(dt === 0 ? 0.5 : (x = (transform(x) - t0) / dt, clamp ? Math.max(0, Math.min(1, x)) : x));
   }
 
   scale.domain = function(_) {
-    return arguments.length ? ([x0, x1] = _, t0 = transform(x0 = +x0), t1 = transform(x1 = +x1), k10 = t0 === t1 ? 0 : 1 / (t1 - t0), scale) : [x0, x1];
+    return arguments.length ? ([x0, x1] = _, t0 = transform(x0 = +x0), t1 = transform(x1 = +x1), dt = t1 - t0, scale) : [x0, x1];
   };
 
   scale.clamp = function(_) {
@@ -49,7 +49,7 @@ function transformer() {
   };
 
   return function(t) {
-    transform = t, t0 = t(x0), t1 = t(x1), k10 = t0 === t1 ? 0 : 1 / (t1 - t0);
+    transform = t, t0 = t(x0), t1 = t(x1), dt = t1 - t0;
     return scale;
   };
 }

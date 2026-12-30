@@ -15,19 +15,23 @@ function transformer() {
       t0,
       t1,
       t2,
-      k10,
-      k21,
+      dt10,
+      dt21,
       interpolator = identity,
       transform,
       clamp = false,
       unknown;
 
   function scale(x) {
-    return x == null || isNaN(x = +x) ? unknown : (x = 0.5 + ((x = +transform(x)) - t1) * (s * x < s * t1 ? k10 : k21), interpolator(clamp ? Math.max(0, Math.min(1, x)) : x));
+    if (x == null || isNaN(x = +x)) return unknown;
+    x = +transform(x);
+    var dt = s * x < s * t1 ? dt10 : dt21;
+    x = dt === 0 ? 0.5 : 0.5 + (x - t1) / dt / 2;
+    return interpolator(clamp ? Math.max(0, Math.min(1, x)) : x);
   }
 
   scale.domain = function(_) {
-    return arguments.length ? ([x0, x1, x2] = _, t0 = transform(x0 = +x0), t1 = transform(x1 = +x1), t2 = transform(x2 = +x2), k10 = t0 === t1 ? 0 : 0.5 / (t1 - t0), k21 = t1 === t2 ? 0 : 0.5 / (t2 - t1), s = t1 < t0 ? -1 : 1, scale) : [x0, x1, x2];
+    return arguments.length ? ([x0, x1, x2] = _, t0 = transform(x0 = +x0), t1 = transform(x1 = +x1), t2 = transform(x2 = +x2), dt10 = t1 - t0, dt21 = t2 - t1, s = t1 < t0 ? -1 : 1, scale) : [x0, x1, x2];
   };
 
   scale.clamp = function(_) {
@@ -54,7 +58,7 @@ function transformer() {
   };
 
   return function(t) {
-    transform = t, t0 = t(x0), t1 = t(x1), t2 = t(x2), k10 = t0 === t1 ? 0 : 0.5 / (t1 - t0), k21 = t1 === t2 ? 0 : 0.5 / (t2 - t1), s = t1 < t0 ? -1 : 1;
+    transform = t, t0 = t(x0), t1 = t(x1), t2 = t(x2), dt10 = t1 - t0, dt21 = t2 - t1, s = t1 < t0 ? -1 : 1;
     return scale;
   };
 }
