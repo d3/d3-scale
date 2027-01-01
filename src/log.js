@@ -24,9 +24,12 @@ function pow10(x) {
   return isFinite(x) ? +("1e" + x) : x < 0 ? 0 : x;
 }
 
+// Keep both functions increasing for ticks and nice by reversing the
+// exponents of bases between zero and one.
 function powp(base) {
   return base === 10 ? pow10
       : base === Math.E ? Math.exp
+      : base < 1 ? x => Math.pow(base, -x)
       : x => Math.pow(base, x);
 }
 
@@ -34,7 +37,7 @@ function logp(base) {
   return base === Math.E ? Math.log
       : base === 10 && Math.log10
       || base === 2 && Math.log2
-      || (base = Math.log(base), x => Math.log(x) / base);
+      || (base = Math.abs(Math.log(base)), x => Math.log(x) / base);
 }
 
 function reflect(f) {

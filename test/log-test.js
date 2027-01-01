@@ -165,6 +165,18 @@ it("log.base(b) sets the log base, changing the ticks", () => {
   assert.deepStrictEqual(x.base(Math.E).ticks().map(x.tickFormat()), ["1", "2.71828182846", "7.38905609893", "20.0855369232"]);
 });
 
+it("log.ticks() returns powers in domain order for bases between zero and one", () => {
+  const x = scaleLog().base(0.5);
+  assert.deepStrictEqual(x.domain([1, 8]).ticks(), [1, 2, 4, 8]);
+  assert.deepStrictEqual(x.domain([-1, -8]).ticks(), [-1, -2, -4, -8]);
+});
+
+it("log.nice() extends the domain for bases between zero and one", () => {
+  const x = scaleLog().base(0.5);
+  assert.deepStrictEqual(x.domain([1.2, 1.7]).nice().domain(), [1, 2]);
+  assert.deepStrictEqual(x.domain([-1.2, -7]).nice().domain(), [-1, -8]);
+});
+
 it("log.nice() nices the domain, extending it to powers of ten", () => {
   const x = scaleLog().domain([1.1, 10.9]).nice();
   assert.deepStrictEqual(x.domain(), [1, 100]);
