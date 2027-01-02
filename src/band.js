@@ -1,4 +1,3 @@
-import {range as sequence} from "d3-array";
 import {initRange} from "./init.js";
 import ordinal from "./ordinal.js";
 
@@ -27,8 +26,9 @@ export default function band() {
     start += (stop - start - step * (n - paddingInner)) * align;
     bandwidth = step * (1 - paddingInner);
     if (round) start = Math.round(start), bandwidth = Math.round(bandwidth);
-    var values = sequence(n).map(function(i) { return start + step * i; });
-    return ordinalRange(reverse ? values.reverse() : values);
+    var values = new Array(n);
+    for (var i = 0; i < n; ++i) values[reverse ? n - 1 - i : i] = start + step * i;
+    return ordinalRange(values);
   }
 
   scale.domain = function(_) {
