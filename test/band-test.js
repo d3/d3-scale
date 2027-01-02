@@ -249,3 +249,11 @@ it("band.copy() isolates changes to the range", () => {
 });
 
 // TODO align tests for padding & round
+
+it("band.range reverses the positions after rounding and alignment", () => {
+  const domain = ["a", "b", "c"];
+  const s = scaleBand(domain, [0, 101]).round(true).align(1);
+  assert.deepStrictEqual(domain.map(s), [2, 35, 68]);
+  s.range([101, 0]);
+  assert.deepStrictEqual(domain.map(s), [68, 35, 2]);
+});
